@@ -6,6 +6,11 @@ export type AiResult = {
   confidence?: number;
   prevention: string[];
   expertAdvice: string;
+  visualObservations?: string[];
+  nextSteps?: string[];
+  uncertainty?: string;
+  assessment?: "possible_issue" | "no_visible_issue" | "uncertain" | "unclear_image" | "not_crop";
+  model?: string;
 };
 
 export type CropRecord = {

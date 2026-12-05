@@ -46,7 +46,7 @@ function Index() {
         <div className="process-item"><span className="step-number">02</span><div><h3>Tell us what you see</h3><p>Check the symptoms you notice, from yellow leaves to unusual spots.</p></div></div>
         <div className="process-item"><span className="step-number">03</span><div><h3>Find your next step</h3><p>Save your observations and review general preventive guidance.</p></div></div>
       </div></div></section>
-      <section className="offline-band"><div className="container-page offline-band-inner"><div className="flex items-start gap-4"><WifiOff size={26} className="text-primary shrink-0 mt-1" /><div><h3>Good farming doesn’t wait for good internet.</h3><p>Offline checklists are ready now. Real AI analysis is coming next—no simulated diagnoses.</p></div></div><Button variant="outline" asChild><Link to="/analyze">Try the symptom checklist<ArrowRight /></Link></Button></div></section>
+      <section className="offline-band"><div className="container-page offline-band-inner"><div className="flex items-start gap-4"><WifiOff size={26} className="text-primary shrink-0 mt-1" /><div><h3>Good farming doesn’t wait for good internet.</h3><p>Offline checklists are always ready. Add a photo while online for real AI crop-health guidance.</p></div></div><Button variant="outline" asChild><Link to="/analyze">Try the symptom checklist<ArrowRight /></Link></Button></div></section>
     </main>
   );
 }

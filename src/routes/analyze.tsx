@@ -1,4 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ArrowRight, Camera, Check, ImagePlus, Leaf, ShieldCheck, Sprout, Trash2, Wheat, WifiOff, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,7 @@ import { CROPS, SYMPTOMS, type Crop } from "@/lib/crop-data";
 import { getLastSelection, saveLastSelection, saveRecord, type CropRecord } from "@/lib/records";
 import { validateAnalysis, type FormErrors } from "@/lib/validation";
 import { requestAiAnalysis } from "@/lib/ai-analysis";
+import { analyzeCropImage } from "@/lib/crop-analysis.functions";
 import { useOnline } from "@/hooks/use-crop-state";
 
 export const Route = createFileRoute("/analyze")({
@@ -29,6 +31,7 @@ export function CropIcon({ crop, size = 24 }: { crop: string; size?: number }) {
 
 function Analyze() {
   const navigate = useNavigate();
+  const analyzeImage = useServerFn(analyzeCropImage);
   const online = useOnline();
   const [crop, setCrop] = useState<Crop | "">("");
   const [symptoms, setSymptoms] = useState<string[]>([]);
@@ -37,6 +40,8 @@ function Analyze() {
   const [preview, setPreview] = useState("");
   const [errors, setErrors] = useState<FormErrors>({});
   const [storageError, setStorageError] = useState("");
+  const [aiError, setAiError] = useState("");
+  const pendingRecord = useRef<CropRecord | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [hydrated, setHydrated] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -76,23 +81,34 @@ function Analyze() {
     finally { URL.revokeObjectURL(url); event.target.value = ""; }
   }
 
-  async function submit() {
+  async function persist(record: CropRecord) {
+    pendingRecord.current = record;
+    try {
+      saveRecord(record);
+      pendingRecord.current = undefined;
+      await navigate({ to: "/result/$id", params: { id: record.id } });
+    } catch { setStorageError("Your result is ready, but could not be saved. Enable browser storage or free space, then choose Save result again. AI will not be called again."); }
+  }
+
+  async function submit(checklistOnly = false) {
+    if (busy) return;
     const validation = validateAnalysis({ crop, symptoms, ...(file ? { file } : {}) });
     setErrors(validation);
     if (Object.keys(validation).length || !crop) return;
     setBusy(true);
     setStorageError("");
+    setAiError("");
     try {
-      const response = await requestAiAnalysis({ crop, symptoms, ...(preview ? { imageDataUrl: preview } : {}) });
+      const response = checklistOnly ? { status: online ? "unavailable" as const : "offline" as const } : await requestAiAnalysis({ crop, symptoms, ...(preview ? { imageDataUrl: preview } : {}) }, (data) => analyzeImage({ data }));
+      if (response.status === "error") { setAiError(response.message); return; }
       const record: CropRecord = {
         id: crypto.randomUUID(), createdAt: new Date().toISOString(), crop, symptoms, notes,
         ...(preview ? { imageThumb: preview } : {}),
         aiStatus: response.status,
         ...(response.status === "done" ? { ai: response.result } : {}),
       };
-      saveRecord(record);
-      await navigate({ to: "/result/$id", params: { id: record.id } });
-    } catch { setStorageError("Your record could not be saved. Free some browser storage or enable it, then try again."); }
+      await persist(record);
+    } catch { setAiError("The connection was interrupted. AI may have started, so it has not been automatically retried. Your photo and symptoms are still here."); }
     finally { setBusy(false); }
   }
 
@@ -101,7 +117,7 @@ function Analyze() {
     <div className="eyebrow text-primary mb-3"><Leaf size={14} />YOUR CROP, OUR CARE</div>
     <h1 className="page-title">Let’s check your crop.</h1>
     <p className="page-subtitle">A few observations today can help protect your harvest tomorrow.</p>
-    <div className="info-strip mt-6"><WifiOff /><div><strong>{online ? "AI analysis is not connected yet." : "AI analysis is unavailable offline."}</strong> You can still record symptoms and view general checklist guidance. No photo diagnosis will be generated.</div></div>
+    <div className="info-strip mt-6"><Info /><div><strong>{online ? "AI photo analysis is available." : "AI analysis is unavailable offline."}</strong> {online ? "Upload a photo for preliminary crop-health guidance. Photos and selected symptoms are sent securely for analysis; saved records remain on this device." : "You can still record symptoms and view general checklist guidance. No photo diagnosis will be generated."}</div></div>
     <div className="analysis-grid">
       <form onSubmit={(e) => { e.preventDefault(); void submit(); }}>
         <section className="form-section"><h2><span className="step-number">1</span>Choose your crop</h2><p className="field-hint">What are you growing?</p>
@@ -120,8 +136,10 @@ function Analyze() {
           <label className="block text-sm font-medium mt-6" htmlFor="notes">Field notes <span className="font-normal text-muted-foreground">(optional)</span></label>
           <textarea id="notes" value={notes} maxLength={1000} onChange={(e) => setNotes(e.target.value)} placeholder="When did symptoms start? How many plants are affected?" className="mt-2 w-full min-h-24 rounded-md border border-input bg-card px-3 py-3 text-sm outline-none focus:ring-1 focus:ring-ring placeholder:text-muted-foreground" />
         </section>
-        <div className="flex flex-wrap items-center gap-5 mt-6"><Button type="submit" size="lg" disabled={busy}>{busy ? "Saving record…" : "Analyze Crop"}<ArrowRight /></Button><span className="text-xs text-muted-foreground flex items-center gap-1.5"><ShieldCheck size={14} />Saved only on this device</span></div>
-        {storageError && <p role="alert" className="field-error">{storageError}</p>}
+        <div className="flex flex-wrap items-center gap-5 mt-6"><Button type="submit" size="lg" disabled={busy || Boolean(storageError)}>{busy ? "Analyzing your crop…" : aiError ? "Retry AI analysis" : "Analyze Crop"}<ArrowRight /></Button><span className="text-xs text-muted-foreground flex items-center gap-1.5"><ShieldCheck size={14} />Saved only on this device</span></div>
+        {busy && <p role="status" className="text-sm text-muted-foreground mt-4">Examining the photo and preparing guidance. This may take a little while; please keep this page open.</p>}
+        {aiError && <div className="info-strip mt-4" role="alert"><Info /><div><p>{aiError}</p><Button type="button" variant="outline" className="mt-3" onClick={() => void submit(true)}>Save checklist without AI</Button></div></div>}
+        {storageError && <div role="alert" className="mt-4"><p className="field-error">{storageError}</p><Button type="button" variant="outline" className="mt-3" onClick={() => { const record = pendingRecord.current; if (record) void persist(record); }}>Save result again</Button></div>}
       </form>
       <aside className="sidebar-notes"><span className="icon-tile bg-card mb-4"><Camera /></span><h3>A good photo makes a difference.</h3><ul><li>Use natural daylight, without flash.</li><li>Keep the affected leaf in focus.</li><li>Capture both a close-up and the surrounding plant when possible.</li><li>Avoid shadows and blurry photos.</li></ul><div className="aside-divider" /><h3 className="flex items-center gap-2"><Check size={18} />Works in the field</h3><p className="mt-3">Your crop selection and symptoms are remembered on this device, even with a weak connection.</p><div className="aside-divider" /><p className="flex items-start gap-2"><Info size={16} className="shrink-0 mt-1" />Checklist guidance is not a confirmed diagnosis. Consult a local agricultural expert before treatment.</p></aside>
     </div>

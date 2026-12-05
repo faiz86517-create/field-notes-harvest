@@ -30,7 +30,10 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project architecture
-- Keep crop records and the last checklist in browser localStorage; this frontend-first prototype intentionally supports local use without a backend.
+- Keep crop records and the last checklist in browser localStorage; secure AI inference uses Lovable Cloud without changing offline device history.
 - Call browser storage only in effects or event handlers so server rendering remains safe.
 - Keep the AI request adapter separate from checklist guidance; only real model responses may populate a diagnosis or confidence.
 - Place each content page in its own TanStack route and keep shared navigation in the root shell.
+- Validate image requests and structured model output in a public, CSRF-protected server function; no login is required and no stored private data is read.
+- Consume gateway text streams to completion without automatic inference replay; preserve inputs on failure and retry only on user action.
+- Do not request numerical confidence from the vision model because it does not supply calibrated crop-disease probabilities.

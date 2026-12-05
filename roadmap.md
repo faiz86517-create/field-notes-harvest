@@ -1,6 +1,6 @@
-# KisanMitra AI
-- [x] Build landing page and shared responsive navigation.
-- [x] Build crop selection, photo preview, validation, and offline symptom checklist.
-- [x] Build honest result page and local saved records dashboard.
-- [x] Build about page and offline availability indicators.
-- [x] Verify local workflows, mobile layout, and tests.
+# Real AI crop analysis upgrade
+- [x] Connect secure vision analysis and validate model output.
+- [x] Preserve offline checklist and records; add loading and retry states.
+- [x] Display diagnosis, image observations, uncertainty, and next steps.
+- [x] Test a real crop photo, errors, offline flow, and saved history.
+- [x] Explain configuration and how to test.
