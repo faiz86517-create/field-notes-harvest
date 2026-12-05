@@ -37,3 +37,6 @@ use the editor.
 - Validate image requests and structured model output in a public, CSRF-protected server function; no login is required and no stored private data is read.
 - Consume gateway text streams to completion without automatic inference replay; preserve inputs on failure and retry only on user action.
 - Do not request numerical confidence from the vision model because it does not supply calibrated crop-disease probabilities.
+- Keep language dictionaries local and locale state in a root-shell provider; hydrate the device preference in an effect to avoid SSR mismatches and allow offline switching.
+- Store canonical crop/symptom IDs independently of translated labels; this preserves existing history and checklist matching across languages.
+- Pass a validated locale into vision requests; translate saved findings separately and cache translations alongside the untouched original to prevent re-diagnosis when changing languages.

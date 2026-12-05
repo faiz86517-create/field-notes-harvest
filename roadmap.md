@@ -9,3 +9,9 @@
 - [ ] Verify an actual production-mode build (blocked: this environment allows automatic builds only; no production-build verification tool is available).
 - [x] Verify imported dependencies and regression tests.
 - [x] Recheck real image analysis, offline checklist, saved history, and mobile layout.
+
+# Multilingual farmer experience
+- [x] Add persistent Hindi-default language selection and local translations.
+- [x] Translate all pages, checklist guidance, states, and saved-history labels.
+- [x] Pass language into secure AI analysis and preserve original saved results.
+- [x] Verify all languages, refresh persistence, real AI, offline history, and mobile layout.
