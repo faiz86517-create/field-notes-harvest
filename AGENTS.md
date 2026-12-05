@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Keep crop records and the last checklist in browser localStorage; this frontend-first prototype intentionally supports local use without a backend.
+- Call browser storage only in effects or event handlers so server rendering remains safe.
+- Keep the AI request adapter separate from checklist guidance; only real model responses may populate a diagnosis or confidence.
+- Place each content page in its own TanStack route and keep shared navigation in the root shell.
