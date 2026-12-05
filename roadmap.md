@@ -4,3 +4,8 @@
 - [x] Display diagnosis, image observations, uncertainty, and next steps.
 - [x] Test a real crop photo, errors, offline flow, and saved history.
 - [x] Explain configuration and how to test.
+
+# Final production-readiness check
+- [ ] Verify an actual production-mode build (blocked: this environment allows automatic builds only; no production-build verification tool is available).
+- [x] Verify imported dependencies and regression tests.
+- [x] Recheck real image analysis, offline checklist, saved history, and mobile layout.
