@@ -4,7 +4,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Leaf, ScanLine, WifiOff, ClipboardList, ShieldCheck, Sprout, MapPin, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import fieldAsset from "@/assets/bihar_rice_fields.webp.asset.json";
+import { fieldImageUrl } from '@/lib/field-image';
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
@@ -19,7 +19,7 @@ function Index() {
   return (
     <main>
       <section className="hero">
-        <img src={fieldAsset.url} alt={t("Green rice fields stretching toward a rural tree line")} className="hero-image" fetchPriority="high" />
+        <img src={fieldImageUrl} alt={t("Green rice fields stretching toward a rural tree line")} className="hero-image" fetchPriority="high" />
         <div className="container-page hero-content">
           <div className="eyebrow hero-eyebrow"><Sprout size={15} />{t("SMARTER FARMING, HEALTHIER CROPS")}</div>
           <h1>{t("Protect Your")}<br />{t("Crops with AI.")}</h1>

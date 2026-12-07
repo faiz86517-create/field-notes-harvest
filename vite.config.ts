@@ -9,10 +9,26 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+const githubPages = process.env['GITHUB_PAGES'] === '1';
+const pagesBase = '/field-notes-harvest';
+
 export default defineConfig({
+  ...(githubPages ? {
+    nitro: { preset: 'node-server' },
+    vite: {
+      base: `${pagesBase}/`,
+      define: { 'import.meta.env.VITE_GITHUB_PAGES': JSON.stringify('1') },
+    },
+  } : {}),
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+    ...(githubPages ? {
+      router: { basepath: pagesBase },
+      spa: { enabled: true, maskPath: `${pagesBase}/`, prerender: { outputPath: '/index.html', autoSubfolderIndex: false } },
+      prerender: { enabled: true, autoStaticPathsDiscovery: false, crawlLinks: false, failOnError: true },
+      sitemap: { enabled: false },
+    } : {}),
   },
 });

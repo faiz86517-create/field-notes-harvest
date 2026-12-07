@@ -6,6 +6,8 @@ import { translateCropAssessment } from '@/lib/crop-analysis.functions';
 import { visionOutputSchema } from '@/lib/analysis-schema';
 import { getLocalizedAssessment, saveAssessmentTranslation, type CropRecord } from '@/lib/records';
 import type { AnalysisResponse } from '@/lib/ai-analysis';
+import { IS_GITHUB_PAGES } from '@/lib/pages-config';
+import { remoteTranslate } from '@/lib/remote-ai';
 
 export function useLocalizedAssessment(record: CropRecord | undefined, update: Dispatch<SetStateAction<CropRecord | undefined>>) {
   const { language } = useLanguage();
@@ -32,7 +34,7 @@ export function useLocalizedAssessment(record: CropRecord | undefined, update: D
         uncertainty: source.uncertainty ?? '', prevention: source.prevention,
         nextSteps: source.nextSteps ?? [], expertAdvice: source.expertAdvice,
       });
-      request = input.success ? translateAssessment({ data: { language, source: input.data } }).catch((): AnalysisResponse => ({ status: 'error', message: 'The saved report could not be translated. The original findings are unchanged.' })) : Promise.resolve({ status: 'error', message: 'The saved report could not be translated. The original findings are unchanged.' });
+      request = input.success ? (IS_GITHUB_PAGES ? remoteTranslate({ language, source: input.data }) : translateAssessment({ data: { language, source: input.data } })).catch((): AnalysisResponse => ({ status: 'error', message: 'The saved report could not be translated. The original findings are unchanged.' })) : Promise.resolve({ status: 'error', message: 'The saved report could not be translated. The original findings are unchanged.' });
       requests.current.set(key, request);
     }
     void request.then((response) => {

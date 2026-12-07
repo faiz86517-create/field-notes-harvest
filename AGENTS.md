@@ -40,3 +40,6 @@ use the editor.
 - Keep language dictionaries local and locale state in a root-shell provider; hydrate the device preference in an effect to avoid SSR mismatches and allow offline switching.
 - Store canonical crop/symptom IDs independently of translated labels; this preserves existing history and checklist matching across languages.
 - Pass a validated locale into vision requests; translate saved findings separately and cache translations alongside the untouched original to prevent re-diagnosis when changing languages.
+- Keep GitHub Pages configuration behind GITHUB_PAGES=1 with the same TanStack router and a static shell; this leaves Lovable's default server deployment unchanged.
+- Share AI inference in a server-only helper between same-origin server functions and schema-validated, origin-restricted public app endpoints; this keeps private credentials off GitHub Pages without duplicating model behavior.
+- Make the Pages workflow manual with deployment opt-in and upload only client output; synced commits must not deploy or expose server bundles.

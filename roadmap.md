@@ -15,3 +15,11 @@
 - [x] Translate all pages, checklist guidance, states, and saved-history labels.
 - [x] Pass language into secure AI analysis and preserve original saved results.
 - [x] Verify all languages, refresh persistence, real AI, offline history, and mobile layout.
+
+# Existing-repository GitHub Pages compatibility
+- [x] Inspect all routes, static build support, assets, and server calls.
+- [x] Add isolated Pages build mode, repository base path, and deep-link shell.
+- [x] Share AI analysis and translation through validated app-specific endpoints.
+- [x] Add manual-only Actions workflow and review/setup documentation.
+- [ ] Verify regression tests, endpoint behavior, and preserved device workflows.
+- [ ] Execute Pages production build and deployed cross-origin checks (blocked: manual project builds are prohibited here; publishing/deployment requires user review).

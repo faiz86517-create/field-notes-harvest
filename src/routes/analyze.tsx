@@ -13,6 +13,8 @@ import { validateAnalysis, type FormErrors } from "@/lib/validation";
 import { requestAiAnalysis } from "@/lib/ai-analysis";
 import { analyzeCropImage } from "@/lib/crop-analysis.functions";
 import { useOnline } from "@/hooks/use-crop-state";
+import { IS_GITHUB_PAGES } from "@/lib/pages-config";
+import { remoteAnalyze } from "@/lib/remote-ai";
 
 export const Route = createFileRoute("/analyze")({
   head: () => ({ meta: pageMeta("/analyze") }),
@@ -96,7 +98,7 @@ function Analyze() {
     setStorageError("");
     setAiError("");
     try {
-      const response = checklistOnly ? { status: online ? "unavailable" as const : "offline" as const } : await requestAiAnalysis({ crop, symptoms, language, ...(preview ? { imageDataUrl: preview } : {}) }, (data) => analyzeImage({ data }));
+      const response = checklistOnly ? { status: online ? "unavailable" as const : "offline" as const } : await requestAiAnalysis({ crop, symptoms, language, ...(preview ? { imageDataUrl: preview } : {}) }, (data) => IS_GITHUB_PAGES ? remoteAnalyze(data) : analyzeImage({ data }));
       if (response.status === "error") { setAiError(response.message); return; }
       const record: CropRecord = {
         id: crypto.randomUUID(), createdAt: new Date().toISOString(), crop, symptoms, notes,

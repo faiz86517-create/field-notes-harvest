@@ -14,6 +14,8 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AnalyzeRouteImport } from './routes/analyze'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ResultIdRouteImport } from './routes/result/$id'
+import { Route as ApiPublicAnalyzeRouteImport } from './routes/api/public/analyze'
+import { Route as ApiPublicTranslateRouteImport } from './routes/api/public/translate'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +42,16 @@ const ResultIdRoute = ResultIdRouteImport.update({
   path: '/result/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAnalyzeRoute = ApiPublicAnalyzeRouteImport.update({
+  id: '/api/public/analyze',
+  path: '/api/public/analyze',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTranslateRoute = ApiPublicTranslateRouteImport.update({
+  id: '/api/public/translate',
+  path: '/api/public/translate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +59,8 @@ export interface FileRoutesByFullPath {
   '/analyze': typeof AnalyzeRoute
   '/dashboard': typeof DashboardRoute
   '/result/$id': typeof ResultIdRoute
+  '/api/public/analyze': typeof ApiPublicAnalyzeRoute
+  '/api/public/translate': typeof ApiPublicTranslateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +68,8 @@ export interface FileRoutesByTo {
   '/analyze': typeof AnalyzeRoute
   '/dashboard': typeof DashboardRoute
   '/result/$id': typeof ResultIdRoute
+  '/api/public/analyze': typeof ApiPublicAnalyzeRoute
+  '/api/public/translate': typeof ApiPublicTranslateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +78,37 @@ export interface FileRoutesById {
   '/analyze': typeof AnalyzeRoute
   '/dashboard': typeof DashboardRoute
   '/result/$id': typeof ResultIdRoute
+  '/api/public/analyze': typeof ApiPublicAnalyzeRoute
+  '/api/public/translate': typeof ApiPublicTranslateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/analyze' | '/dashboard' | '/result/$id'
+  fullPaths:
+    | '/'
+    | '/about'
+    | '/analyze'
+    | '/dashboard'
+    | '/result/$id'
+    | '/api/public/analyze'
+    | '/api/public/translate'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/analyze' | '/dashboard' | '/result/$id'
-  id: '__root__' | '/' | '/about' | '/analyze' | '/dashboard' | '/result/$id'
+  to:
+    | '/'
+    | '/about'
+    | '/analyze'
+    | '/dashboard'
+    | '/result/$id'
+    | '/api/public/analyze'
+    | '/api/public/translate'
+  id:
+    | '__root__'
+    | '/'
+    | '/about'
+    | '/analyze'
+    | '/dashboard'
+    | '/result/$id'
+    | '/api/public/analyze'
+    | '/api/public/translate'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +117,8 @@ export interface RootRouteChildren {
   AnalyzeRoute: typeof AnalyzeRoute
   DashboardRoute: typeof DashboardRoute
   ResultIdRoute: typeof ResultIdRoute
+  ApiPublicAnalyzeRoute: typeof ApiPublicAnalyzeRoute
+  ApiPublicTranslateRoute: typeof ApiPublicTranslateRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +158,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResultIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/analyze': {
+      id: '/api/public/analyze'
+      path: '/api/public/analyze'
+      fullPath: '/api/public/analyze'
+      preLoaderRoute: typeof ApiPublicAnalyzeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/translate': {
+      id: '/api/public/translate'
+      path: '/api/public/translate'
+      fullPath: '/api/public/translate'
+      preLoaderRoute: typeof ApiPublicTranslateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +181,8 @@ const rootRouteChildren: RootRouteChildren = {
   AnalyzeRoute: AnalyzeRoute,
   DashboardRoute: DashboardRoute,
   ResultIdRoute: ResultIdRoute,
+  ApiPublicAnalyzeRoute: ApiPublicAnalyzeRoute,
+  ApiPublicTranslateRoute: ApiPublicTranslateRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
