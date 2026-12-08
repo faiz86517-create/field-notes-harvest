@@ -14,10 +14,9 @@ const pagesBase = '/field-notes-harvest';
 
 export default defineConfig({
   ...(githubPages ? {
-    nitro: { preset: 'node-server' },
     vite: {
       base: `${pagesBase}/`,
-      define: { 'import.meta.env.VITE_GITHUB_PAGES': JSON.stringify('1') },
+      define: { __GITHUB_PAGES__: 'true' },
     },
   } : {}),
   tanstackStart: {
@@ -26,7 +25,7 @@ export default defineConfig({
     server: { entry: "server" },
     ...(githubPages ? {
       router: { basepath: pagesBase },
-      spa: { enabled: true, maskPath: `${pagesBase}/`, prerender: { outputPath: '/index.html', autoSubfolderIndex: false } },
+      spa: { enabled: true, prerender: { outputPath: '/index.html', autoSubfolderIndex: false } },
       prerender: { enabled: true, autoStaticPathsDiscovery: false, crawlLinks: false, failOnError: true },
       sitemap: { enabled: false },
     } : {}),

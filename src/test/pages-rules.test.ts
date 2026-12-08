@@ -60,7 +60,8 @@ describe('existing-repository Pages rules', () => {
   it('remote photo calls the published Lovable endpoint without browser credentials', async () => {
     const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ status: 'error', message: 'Unavailable' }));
     await remoteAnalyze(visionInputSchema.parse(photo));
-    expect(fetcher).toHaveBeenCalledExactlyOnceWith('https://field-notes-harvest.lovable.app/api/public/analyze', expect.objectContaining({ method: 'POST', credentials: 'omit', body: JSON.stringify(photo) }));
+    expect(fetcher).toHaveBeenCalledExactlyOnceWith('https://field-notes-harvest.lovable.app/api/public/analyze', expect.objectContaining({ method: 'POST', credentials: 'omit' }));
+    expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual(photo);
   });
   it('remote translation calls only the translation endpoint', async () => {
     const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json({ status: 'error', message: 'Unavailable' }));

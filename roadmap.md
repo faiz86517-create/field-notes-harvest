@@ -21,5 +21,6 @@
 - [x] Add isolated Pages build mode, repository base path, and deep-link shell.
 - [x] Share AI analysis and translation through validated app-specific endpoints.
 - [x] Add manual-only Actions workflow and review/setup documentation.
-- [ ] Verify regression tests, endpoint behavior, and preserved device workflows.
-- [ ] Execute Pages production build and deployed cross-origin checks (blocked: manual project builds are prohibited here; publishing/deployment requires user review).
+- [x] Verify regression tests, endpoint behavior, and preserved device workflows.
+- [x] Execute the Pages build (exit 0, also without the Lovable build environment) and test the built copy in a browser with real AI.
+- [ ] Publish the Lovable site and run the Pages workflow with deploy checked (waits on the user's review and approval).

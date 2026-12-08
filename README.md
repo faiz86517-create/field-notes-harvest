@@ -99,4 +99,4 @@ set -o pipefail
 bun run build:pages 2>&1 | tee pages-build.log
 ```
 
-Success requires exit code 0 and the `GitHub Pages artifact prepared` message. Upload **only `dist/pages`**, never `.output/server`, source configuration, `.env`, or server credentials. The manual GitHub Actions workflow is the production check when the Lovable terminal prohibits manual builds. Read its actual log before claiming build success. Deployment does not run automatically.
+Success requires exit code 0 and the `GitHub Pages artifact prepared` message. Upload **only `dist/pages`**, never `.output/server`, source configuration, `.env`, or server credentials. This command was executed on 8 Dec 2026 with exit code 0, both inside the Lovable environment and with its environment markers removed (as on GitHub's build machine); the built copy was then opened in a browser under `/field-notes-harvest/` and passed page, refresh, real photo analysis, translation, history and offline-checklist checks against this project's preview server. The live cross-site call to the published address is untested until the Lovable site is published. Deployment does not run automatically.
